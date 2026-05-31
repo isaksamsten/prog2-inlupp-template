@@ -1,5 +1,11 @@
 package se.su.inlupp;
 
+//PROG2 VT2026, Inlämningsuppgift, del 2
+//Grupp 46
+//Alexander Furu alde8816
+//Anna Widman anwi7015
+//Victor Damberg vida4417
+
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,9 +44,13 @@ public class Map extends Pane {
 
     public Map(RoutePlanner routePlanner) {
     this.routePlanner = routePlanner;
+
     this.backgroundImageView = new ImageView();
-    this.backgroundImageView.setPreserveRatio(true);
+    this.backgroundImageView.setPreserveRatio(false);
+    this.backgroundImageView.fitWidthProperty().bind(this.widthProperty());
+    this.backgroundImageView.fitHeightProperty().bind(this.heightProperty());
     this.getChildren().add(backgroundImageView);
+
     setupMouseClick();
     }
 
@@ -53,9 +63,6 @@ public class Map extends Pane {
 
             Image image = new Image(imageFile.toURI().toString());
             backgroundImageView.setImage(image);
-
-            this.setPrefSize(image.getWidth(), image.getHeight());
-
             backgroundImageView.toBack();
 
             hasUnsavedChanges = true;
@@ -591,6 +598,6 @@ private boolean checkIfEnoughStationsOnMap() {
      }
 
     }
-    //#endregion
 
+    //#endregion
 }

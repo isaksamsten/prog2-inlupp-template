@@ -1,5 +1,21 @@
 package se.su.inlupp;
-import java.util.*;
+
+//PROG2 VT2026, Inlämningsuppgift, del 2
+//Grupp 46
+//Alexander Furu alde8816
+//Anna Widman anwi7015
+//Victor Damberg vida4417
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Queue;
+import java.util.Set;
 
 public class BFSPathFinder<T> implements PathFinder<T> {
 

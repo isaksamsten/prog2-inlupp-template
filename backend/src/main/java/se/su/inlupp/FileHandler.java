@@ -1,13 +1,19 @@
 package se.su.inlupp;
 
-import java.io.FileReader;
+//PROG2 VT2026, Inlämningsuppgift, del 2
+//Grupp 46
+//Alexander Furu alde8816
+//Anna Widman anwi7015
+//Victor Damberg vida4417
+
 import java.io.BufferedReader;
-import java.io.FileWriter;
-import java.io.PrintWriter;
 import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
-import java.util.Map;
+import java.io.PrintWriter;
 import java.util.HashMap;
+import java.util.Map;
 
 public class FileHandler {
 

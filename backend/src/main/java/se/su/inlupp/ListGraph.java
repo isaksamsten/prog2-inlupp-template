@@ -1,4 +1,11 @@
 package se.su.inlupp;
+
+//PROG2 VT2026, Inlämningsuppgift, del 2
+//Grupp 46
+//Alexander Furu alde8816
+//Anna Widman anwi7015
+//Victor Damberg vida4417
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
