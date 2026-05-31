@@ -27,6 +27,10 @@ public class MainView extends BorderPane {
         setupLayout();
     }
 
+    public Map getMap(){
+        return map;
+    }
+
     //#region Layout
 
     private void setupLayout() {
@@ -57,10 +61,7 @@ public class MainView extends BorderPane {
         MenuItem saveItem = new MenuItem("Save");
         saveItem.setOnAction(e -> handleSave());
 
-        MenuItem exitItem = new MenuItem("Exit");
-        exitItem.setOnAction(e -> handleExit());
-
-        fileMenu.getItems().addAll(newItem, openItem, saveItem, new SeparatorMenuItem(), exitItem);
+        fileMenu.getItems().addAll(newItem, openItem, saveItem, new SeparatorMenuItem());
         menuBar.getMenus().add(fileMenu);
 
         return menuBar;
@@ -125,6 +126,7 @@ public class MainView extends BorderPane {
 
         if (file != null) {
             map.setBackgroundImage(file);
+            map.setUnsavedChanges(true); 
         }
     }
 
@@ -146,6 +148,7 @@ public class MainView extends BorderPane {
              map.setBackgroundImage(new File(imagePath));
             }
 
+            map.setUnsavedChanges(false);
             System.out.println("Loading file: " + file.getAbsolutePath());
         }
     }
@@ -162,14 +165,10 @@ public class MainView extends BorderPane {
          FileHandler fileHandler = new FileHandler();
          fileHandler.saveData(map.getRoutePlanner(), map.getImagePath(), file);
 
+         map.setUnsavedChanges(false);
          System.out.println("Operation -Save- has been chosen");
         }
     }
-
-    private void handleExit() {
-        System.out.println("Operation -Exit- has been chosen");
-    }
-
     private void handleChangeTransitLine() {
         map.setCurrentTransitLine(transitLineSelectionBox);
     }
