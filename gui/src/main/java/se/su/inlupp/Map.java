@@ -32,6 +32,7 @@ public class Map extends Pane {
     private boolean isConnecting = false;
     private boolean isRemoving = false;
     private boolean isChoosingRoute = false;
+    private boolean hasUnsavedChanges = false;
 
     private final List<Station> stations = new ArrayList<>();
 
@@ -56,6 +57,8 @@ public class Map extends Pane {
             this.setPrefSize(image.getWidth(), image.getHeight());
 
             backgroundImageView.toBack();
+
+            hasUnsavedChanges = true;
         }
     }
 
@@ -305,6 +308,7 @@ private boolean checkIfEnoughStationsOnMap() {
             routePlanner.addStation(newStation);
             addStationToMap(newStation, mouseClickX, mouseClickY);
 
+            hasUnsavedChanges = true;
             System.out.println("New station has been created: " + stationName);
         }
     }
@@ -315,6 +319,8 @@ private boolean checkIfEnoughStationsOnMap() {
 
         StationView stationView = new StationView(station, x, y);
         this.getChildren().addAll(stationView.getLabel(), stationView);
+
+        hasUnsavedChanges = true;
     }
 
     public void setCurrentTransitLine(ComboBox<TransitLine> transitLineSelectionBox) {
@@ -396,6 +402,8 @@ private boolean checkIfEnoughStationsOnMap() {
             firstSelectedStation.getShape().setFill(Color.WHITE);
             System.out.println("Stations " + firstSelectedStation.getStation().getName() + " and " + clickedStation.getStation().getName() + " have been connected");
             System.out.println("Exiting connect mode");
+            
+            hasUnsavedChanges = true;
 
             resetSelections();
         }
@@ -423,6 +431,8 @@ private boolean checkIfEnoughStationsOnMap() {
 
         station1.updateAppearance();
         station2.updateAppearance();
+
+        hasUnsavedChanges = true;
     }
 
     public RoutePlanner getRoutePlanner() {
@@ -491,6 +501,8 @@ private boolean checkIfEnoughStationsOnMap() {
         System.out.println(stationToRemove.getStation().getName() + " Has been removed");
         System.out.println("Exiting station remove mode");
 
+        hasUnsavedChanges = true;
+
         resetSelections();
     }
 
@@ -505,19 +517,37 @@ private boolean checkIfEnoughStationsOnMap() {
 
         this.getChildren().remove(clickedLine);
         System.out.println(clickedLine + " has been removed");
+
+        hasUnsavedChanges = true;
         
         resetSelections();
     }
 
     //#endregion
 
+    //region Unsaved changes
 
+    public void setUnsavedChanges(boolean hasUnsavedChanges){
+        this.hasUnsavedChanges=hasUnsavedChanges;
+    }
+
+    public boolean hasUnsavedChanges(){
+        return hasUnsavedChanges;
+    }
+
+    //#endregion
 
     // #region Rebuild Map from Graph
 
-    public Color getLineColor(String name){
+    private Color getLineColor(String name){
             if("Red Line".equals(name)){
                 return Color.RED;
+            } else if("Blue Line".equals(name)){
+                return Color.BLUE;
+            } else if ("Yellow Line".equals(name)){
+                return Color.YELLOW;
+            } else if ("Orange Line".equals(name)){
+                return Color.ORANGE;
             }
         return Color.GREEN;
     }
@@ -525,7 +555,7 @@ private boolean checkIfEnoughStationsOnMap() {
     public void RebuildMapFromGraph(){
      
      this.getChildren().removeIf(node -> node instanceof StationView || node instanceof EdgeLine);
-
+    
      stations.clear();
 
      java.util.Map<Station, StationView> stationViewMap = new HashMap<>();
@@ -533,6 +563,7 @@ private boolean checkIfEnoughStationsOnMap() {
      for(Station station : routePlanner.getGraph().getNodes()){
 
         StationView view = new StationView(station, station.getX(), station.getY()); 
+        
         stations.add(station);
 
         stationViewMap.put(station, view);
@@ -559,7 +590,7 @@ private boolean checkIfEnoughStationsOnMap() {
         setBackgroundImage(new File(imagePath));
      }
 
-
-
     }
+    //#endregion
+
 }
