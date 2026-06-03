@@ -23,6 +23,7 @@ public class Gui extends Application {
     stage.setTitle("Subway system simulator");
     stage.setScene(scene);
 
+    //Vad som händer när användaren försöker stänga programmet
     stage.setOnCloseRequest(event->{
       if(mainView.getMap().hasUnsavedChanges()){
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);

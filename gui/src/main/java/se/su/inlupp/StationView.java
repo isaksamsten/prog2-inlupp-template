@@ -18,12 +18,16 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 
+//Visuel representation av en station
 public class StationView extends Group{
     private final Station station;
     private final Text label;
 
+    //HashMap med olika färger som nyckel och en int som värde, tanken är att värdet säger hur många linjer av just den färgen som är kopplade till varje station
+    //Så länge värdet är >= 1 så räknas det som att stationen är kopplad till den färgen
     private final Map<Color, Integer> numberOfLineColors = new HashMap<>();
 
+    //Kan ändras till antingen en cirkel eller en rektangel
     private Shape visualShape;
 
     private final javafx.beans.property.DoubleProperty centerX = new javafx.beans.property.SimpleDoubleProperty();
@@ -38,6 +42,7 @@ public class StationView extends Group{
         this.label.setFont(Font.font("Arial", FontWeight.BOLD, 12));
         this.getChildren().add(label);
 
+        //Avgör vad som ska hända om en station blir klickad på
         this.setOnMouseClicked(e -> {
             if (this.getParent() instanceof se.su.inlupp.Map map && map.getIsConnecting()) {
                 map.chooseConnectingStations(this);
@@ -82,6 +87,7 @@ public class StationView extends Group{
         return visualShape;
     }
 
+    //Hämtar antalet linjer med samma färg som är kopplade till en specifik station med den färgen som nyckel
     public Integer getLineColors(Color color) {
         if (numberOfLineColors.containsKey(color))
             return numberOfLineColors.get(color);
@@ -90,12 +96,17 @@ public class StationView extends Group{
             return 0;
     }
 
+    //Lägger till en linje med en viss färg till en specifik station med färgen som nyckel och ökar antalet av den färgen med 1
+    //Uppdaterar utseendet, om fler än en färg har linjer kopplade så ändrar den form
     public void addLineColor(Color color) {
         int currentNumber = getLineColors(color);
         numberOfLineColors.put(color, currentNumber + 1);
         updateAppearance();
     }
 
+    //Tar bort en linje med en viss färg från en specifik station med färgen som nyckel och minskar antalet av den färgen med 1
+    //Tar bort helt om det är sista linjen med den färgen
+    //Uppdaterar utseendet, om färre olika färger är kopplade till stationen efter borttaget ädnrar den form
     public void removeLineColor(Color color) {
         if (numberOfLineColors.containsKey(color)) {
             int currentNumber = numberOfLineColors.get(color);
@@ -109,6 +120,7 @@ public class StationView extends Group{
         updateAppearance();
     }
 
+    //Uppdaterar stationens x och y koordinater så länge användaren håller inne musklick
     private void dragAndDrop() {
         this.setOnMouseDragged(e -> {
             centerX.set(e.getX());
@@ -120,6 +132,9 @@ public class StationView extends Group{
         });
     }
 
+    //Uppdaterar utseendet på stationen beroende på hur många olika linjer den är kopplad med genom att kolla de olika färgerna
+    //Sätter visualShape som antingen en cirkel om olika färger <= 1, eller en rektangel som blir större för varje färg om olika färger >= 2
+    //Sätter visualShape som value i den observable list som Group utgör
     public void updateAppearance() {
         if (visualShape != null) {
             this.getChildren().remove(visualShape);

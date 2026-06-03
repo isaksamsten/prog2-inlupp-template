@@ -45,6 +45,7 @@ public class Map extends Pane {
     public Map(RoutePlanner routePlanner) {
     this.routePlanner = routePlanner;
 
+    //Ignorerar aspect ratio på uppladdad bild och binder den till storleken på fönstret när användaren ändrar storleken på det
     this.backgroundImageView = new ImageView();
     this.backgroundImageView.setPreserveRatio(false);
     this.backgroundImageView.fitWidthProperty().bind(this.widthProperty());
@@ -73,6 +74,7 @@ public class Map extends Pane {
         return imagePath;
     }
 
+    //Kollar efter musklick och registrerar koordinaterna på klicket
     private void setupMouseClick() {
         this.setOnMouseClicked(event -> {
             if (event.getTarget() == this || event.getTarget() == backgroundImageView) {
@@ -84,6 +86,7 @@ public class Map extends Pane {
         });
     }
 
+//Om man inte klickar på något objekt så cancelar man de olika lägena
 private void handleMapClick(double x, double y) {
 
     if (isChoosingRoute) {
@@ -107,6 +110,7 @@ private void handleMapClick(double x, double y) {
     handleNewStation(x, y);
 }
 
+//Ett sätt att reseta allt samtidigt
 private void resetSelections() {
     isChoosingRoute = false;
     isConnecting = false;
@@ -124,6 +128,7 @@ private void resetSelections() {
     lineToRemove = null;
 }
 
+//Kollar om det finns några stationer alls utplacerade
 private boolean checkIfStationsOnMap() {
     for (Node node : getChildren()) {
         if (node instanceof StationView stationView) {
@@ -135,6 +140,7 @@ private boolean checkIfStationsOnMap() {
     return false;
 }
 
+//Kollar om det finns 2 eller fler stationer utplacerade
 private boolean checkIfEnoughStationsOnMap() {
     if (stations.size() > 1)
         return true;
@@ -162,9 +168,13 @@ private boolean checkIfEnoughStationsOnMap() {
         }       
     }
 
+    //Om isChoosingRoute = true och en station clickas på så startas den här metoden från StationView och sätter den klickade stationen som station nr 2
+    //Den första stationen som klickades på för att isChoosingRoute blev true sparas som stationToStartRouteFrom
+    //Om en route har valts framgångsrikt eller om läget blir canceled så resetas detta och man börjar om från början med att klicka på knappen i vyn
+    //Samma gäller för connect
     public void chooseRouteEndPoints(StationView clickedStation) {
 
-
+        
         if (stationToStartRouteFrom == null) {
             stationToStartRouteFrom = clickedStation;
             clickedStation.getShape().setFill(Color.YELLOW);
@@ -209,6 +219,8 @@ private boolean checkIfEnoughStationsOnMap() {
         System.out.println("route completed");
     }
 
+    //Skapar en visuel väg från den ena stationen till den andra genom att göra linjerna tjockare och endstationerna blå
+    //Hämtar data om kanterna från path, som blir försedd av RoutePlanner
     public void visualizeRoute(Path<Station> path) {
         if (path == null || path.getEdges().isEmpty()) {
             return;
@@ -258,6 +270,7 @@ private boolean checkIfEnoughStationsOnMap() {
         resetSelections();
     }
 
+    //Sätter samtliga linjer till sin standardtjocklek samt uppdaterar utseendet på stationerna
     public void resetRouteVisuals() {
         for (Node node : this.getChildren()) {
             if (node instanceof EdgeLine edgeLine)
@@ -279,6 +292,9 @@ private boolean checkIfEnoughStationsOnMap() {
 
     //#region AddObjects
 
+    //Försöker att lägga till en ny station på kartan där användaren klickar
+    //Startar en dialog där användaren måste skriva in rätt information för att ta sig vidare, skickar error meddelande och börjar om om man skriver fel
+    //Om användaren skriver in datan korrekt skapas en riktig station och kallar på metoden för att skapa en visuel station som är kopplad till den
     public void handleNewStation(double mouseClickX, double mouseClickY) {
         TextInputDialog dialog = new TextInputDialog();
         dialog.setTitle("New station");
@@ -320,6 +336,7 @@ private boolean checkIfEnoughStationsOnMap() {
         }
     }
 
+    //Lägger till en visuel station till kartan och lägger in den i listan med stationer
     public void addStationToMap(Station station, double x, double y) {
 
         stations.add(station);
@@ -366,6 +383,8 @@ private boolean checkIfEnoughStationsOnMap() {
         return false;
     }
 
+    //Samma som för startChoosingRoute, sätter isConnecting till true så att chooseConnectingStations vet om den klickade stationen ska vara den första eller andra stationen
+    //Bara om det finns två eller fler stationer utplacerade, annars error
     public void startConnectingStations() {
         if (!checkIfEnoughStationsOnMap()) {
             DialogHandler.showErrorAlert("Error", "No stations present on map", "Please create at least two stations before attempting to connect them");
@@ -377,6 +396,8 @@ private boolean checkIfEnoughStationsOnMap() {
         }
     }
 
+    //Samma som för chooseRouteEndPoints, om användaren klickar på giltiga stationer så börjar de kopplas
+    //Om användaren klickar på giltiga stationer och skriver in data korrekt så går man vidare till connectStations
     public void chooseConnectingStations(StationView clickedStation) {
         if (firstSelectedStation == null) {
             firstSelectedStation = clickedStation;
@@ -416,6 +437,8 @@ private boolean checkIfEnoughStationsOnMap() {
         }
     }
 
+    //Skapar ny visuel kant(EdgeLine) med namnet och färgen hos currentTransitLine och kopplar den med de två valda stationerna
+    //Lägger till färgen till stationerna för att de ska ha koll på hur många olika linjer de är kopplade till och uppdatera sitt utseende
     private void connectStations(StationView station1, StationView station2, int inputData) {
 
         EdgeLine edgeLine = new EdgeLine(
@@ -479,6 +502,8 @@ private boolean checkIfEnoughStationsOnMap() {
         }
     }
 
+    //Tar bort den visuella staionen, samt säger åt RoutePlanner att ta bort den riktiga staionen
+    //Tar även bort kopplade visuella linjer som är kopplade till stationen, samt säger åt RoutePlanner att ta bort de riktiga kanterna
     private void removeStation() {
         List<EdgeLine> linesToRemove = new ArrayList<>();
         for (Node node : this.getChildren()) {
@@ -513,6 +538,8 @@ private boolean checkIfEnoughStationsOnMap() {
         resetSelections();
     }
 
+    //Tar bort en enskild visuel linje och säger till de kopplade stationerna att de ska räkna ned linjens färg med 1, samt uppdaterar deras utseende
+    //Säger åt RoutePlanner att ta bort den riktiga kanten
     private void removeLine(EdgeLine clickedLine) {
         Color color = (Color) clickedLine.getStroke();
         clickedLine.getFromStationView().removeLineColor(color);

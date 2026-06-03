@@ -17,6 +17,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 
+//Inre klass för att hålla data
+//Metoderna är public static så att de kan användas överallt utan att instansieras
 public class DialogHandler {
     public static class LineInputData {
         int weight;
@@ -25,6 +27,7 @@ public class DialogHandler {
         }
     }
 
+    //En generel metod som kan användas globalt för att skicka errors
     public static void showErrorAlert(String title, String header, String content) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
@@ -33,6 +36,7 @@ public class DialogHandler {
         alert.showAndWait();
     }
 
+    //Visar användaren en dialogruta där de måste skriva in data på ett korrekt sätt för att resultatet ska kunna användas till att koppla stationer
     public static Optional<LineInputData> showConnectDialog(String fromName, String toName) {
         Dialog<LineInputData> dialog = new Dialog<>();
         dialog.setTitle("Create connection");

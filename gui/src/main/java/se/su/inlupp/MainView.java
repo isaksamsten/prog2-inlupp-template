@@ -88,6 +88,7 @@ public class MainView extends BorderPane {
         Button clearRouteButton = new Button("Clear route");
         clearRouteButton.setOnAction(e -> handleClearRoute());
 
+        //Lägger till en rullgardin-meny med olika linjer i en observable list där den valda linjen sätts som listans value
         transitLineSelectionBox = new ComboBox<>();
         transitLineSelectionBox.setPromptText("Select current transit line");
         transitLineSelectionBox.getItems().add(new TransitLine("Green Line", Color.GREEN));
@@ -102,6 +103,7 @@ public class MainView extends BorderPane {
             }
         });
 
+        //Samma som ovan, men med algoritmerna
         ComboBox<String> algorithmBox = new ComboBox<>();
         algorithmBox.getItems().addAll("Fastest route (BFS)", "Fewest transfers (DFS)");
         algorithmBox.setValue("Fastest route (BFS)");
@@ -123,6 +125,7 @@ public class MainView extends BorderPane {
     private void handleNewMap() {
         System.out.println("Operation -Create new map- has been chosen");
 
+        //Koller filer på datorn och filtrerar ut allt förutom .png och .jpg
         javafx.stage.FileChooser fileChooser = new javafx.stage.FileChooser();
         fileChooser.setTitle("Select background image");
         fileChooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Images (*.png, *.jpg)", "*.png", "*.jpg"));

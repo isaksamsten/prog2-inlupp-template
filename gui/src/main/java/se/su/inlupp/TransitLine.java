@@ -8,6 +8,7 @@ package se.su.inlupp;
 
 import javafx.scene.paint.Color;
 
+//Det finns förbereda linjer att välja mellan, namnet på linjen används i modellen medan färgen används i vyn
 public class TransitLine {
     private final String name;
     private final Color color;

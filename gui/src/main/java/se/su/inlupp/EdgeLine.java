@@ -9,6 +9,7 @@ package se.su.inlupp;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 
+//Visuel representation för en kant som kopplas mellan två stationer
 public class EdgeLine extends Line {
     
     private final StationView fromStationView;
