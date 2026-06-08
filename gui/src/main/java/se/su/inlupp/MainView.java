@@ -1,0 +1,213 @@
+package se.su.inlupp;
+
+//PROG2 VT2026, Inlämningsuppgift, del 2
+//Grupp 46
+//Alexander Furu alde8816
+//Anna Widman anwi7015
+//Victor Damberg vida4417
+
+import java.io.File;
+
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.Separator;
+import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.control.ToolBar;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+
+public class MainView extends BorderPane {
+
+    private Map map;
+
+    private ComboBox<TransitLine> transitLineSelectionBox;
+    
+    public MainView() {
+        setupLayout();
+    }
+
+    public Map getMap(){
+        return map;
+    }
+
+    //#region Layout
+
+    private void setupLayout() {
+        MenuBar menuBar = createMenuBar();
+
+        ToolBar toolBar = createToolBar();
+
+        VBox topContainer = new VBox(menuBar, toolBar);
+        this.setTop(topContainer);
+
+        this.map = new Map(new RoutePlanner(new BFSPathFinder<>()));
+        this.setCenter(map);
+
+        handleChangeTransitLine();
+    }
+
+    private MenuBar createMenuBar() {
+        MenuBar menuBar = new MenuBar();
+
+        Menu fileMenu = new Menu("Archive");
+
+        MenuItem newItem = new MenuItem("Create new map");
+        newItem.setOnAction(e -> handleNewMap());
+
+        MenuItem openItem = new MenuItem("Open");
+        openItem.setOnAction(e -> handleOpen());
+
+        MenuItem saveItem = new MenuItem("Save");
+        saveItem.setOnAction(e -> handleSave());
+
+        fileMenu.getItems().addAll(newItem, openItem, saveItem, new SeparatorMenuItem());
+        menuBar.getMenus().add(fileMenu);
+
+        return menuBar;
+    }
+
+    private ToolBar createToolBar() {
+        ToolBar toolBar = new ToolBar();
+
+        Button connectStationsClickButton = new Button("Connect stations");
+        connectStationsClickButton.setOnAction(e -> handleConnectStations());
+
+        Button removeStationButton = new Button("Remove object");
+        removeStationButton.setOnAction(e -> handleRemoveObject());
+
+        Button findRouteButton = new Button("Find route");
+        findRouteButton.setOnAction(e -> handleFindRoute());
+
+        Button clearRouteButton = new Button("Clear route");
+        clearRouteButton.setOnAction(e -> handleClearRoute());
+
+        //Lägger till en rullgardin-meny med olika linjer i en observable list där den valda linjen sätts som listans value
+        transitLineSelectionBox = new ComboBox<>();
+        transitLineSelectionBox.setPromptText("Select current transit line");
+        transitLineSelectionBox.getItems().add(new TransitLine("Green Line", Color.GREEN));
+        transitLineSelectionBox.getItems().add(new TransitLine("Red Line", Color.RED));
+        transitLineSelectionBox.getItems().add(new TransitLine("Blue Line", Color.BLUE));
+        transitLineSelectionBox.getItems().add(new TransitLine("Yellow Line", Color.YELLOW));
+        transitLineSelectionBox.getItems().add(new TransitLine("Orange Line", Color.ORANGE));
+        transitLineSelectionBox.setValue(transitLineSelectionBox.getItems().get(0));
+        transitLineSelectionBox.getSelectionModel().selectedItemProperty().addListener((obj, oldLine, newLine) -> {
+            if (newLine != null) {
+                handleChangeTransitLine();
+            }
+        });
+
+        //Samma som ovan, men med algoritmerna
+        ComboBox<String> algorithmBox = new ComboBox<>();
+        algorithmBox.getItems().addAll("Fastest route (BFS)", "Fewest transfers (DFS)");
+        algorithmBox.setValue("Fastest route (BFS)");
+        algorithmBox.setOnAction(e -> handleAlgorithmChange(algorithmBox.getValue() ));
+
+        toolBar.getItems().addAll(
+        new Label("Current transit line: "), transitLineSelectionBox, new Separator(), 
+        connectStationsClickButton,  new Separator(), 
+        removeStationButton, new Separator(), 
+        new Label("Algorithm: "), algorithmBox, findRouteButton, clearRouteButton);
+
+        return toolBar;
+    }
+
+    //#endregion
+
+    //#region Handle Methods
+
+    private void handleNewMap() {
+        System.out.println("Operation -Create new map- has been chosen");
+
+        //Koller filer på datorn och filtrerar ut allt förutom .png och .jpg
+        javafx.stage.FileChooser fileChooser = new javafx.stage.FileChooser();
+        fileChooser.setTitle("Select background image");
+        fileChooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Images (*.png, *.jpg)", "*.png", "*.jpg"));
+
+        Stage stage = (Stage) this.getScene().getWindow();
+        File file = fileChooser.showOpenDialog(stage);
+
+        if (file != null) {
+            map.setBackgroundImage(file);
+            map.setUnsavedChanges(true); 
+        }
+    }
+
+    private void handleOpen() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Open file");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Textfiler (*.txt)", "*.txt"));
+
+        Stage stage = (Stage) this.getScene().getWindow();
+        File file = fileChooser.showOpenDialog(stage);
+
+        if (file != null) {
+
+            FileHandler fileHandler = new FileHandler();
+            String imagePath = fileHandler.loadData(map.getRoutePlanner(),file);     
+            map.RebuildMapFromGraph();
+
+            if(imagePath != null){
+             map.setBackgroundImage(new File(imagePath));
+            }
+
+            map.setUnsavedChanges(false);
+            System.out.println("Loading file: " + file.getAbsolutePath());
+        }
+    }
+
+    private void handleSave() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Save file");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Textfiler (*.txt)", "*.txt"));
+
+        Stage stage = (Stage) this.getScene().getWindow();
+        File file = fileChooser.showSaveDialog(stage);
+
+        if (file != null){
+         FileHandler fileHandler = new FileHandler();
+         fileHandler.saveData(map.getRoutePlanner(), map.getImagePath(), file);
+
+         map.setUnsavedChanges(false);
+        }
+    }
+    private void handleChangeTransitLine() {
+        map.setCurrentTransitLine(transitLineSelectionBox);
+    }
+
+    private void handleConnectStations() {
+        map.startConnectingStations();
+    }
+
+    private void handleRemoveObject() {
+        map.startRemovingObject();
+    }
+
+    private void handleFindRoute() {
+        map.startChoosingRouteEndPoints();
+    }
+
+    private void handleClearRoute() {
+        map.resetRouteVisuals();
+    }
+
+    private void handleAlgorithmChange(String selectedAlgorithm) {
+
+        if (selectedAlgorithm.contains("BFS")) {
+            map.getRoutePlanner().setPathFinder(new BFSPathFinder<>());
+            System.out.println("BFS selected");
+        }
+        else {
+            map.setAlgorithm(new DFSPathFinder<>());
+            System.out.println("DFS selected");
+        }
+    }
+
+    //#endregion
+}
